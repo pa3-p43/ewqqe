@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра в города</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .game-mode {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-container {
+            display: none;
+            padding: 30px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .player-stats {
+            background: #e3f2fd;
+            padding: 15px 25px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .player-stats h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+
+        .stat-label {
+            font-weight: 600;
+        }
+
+        .game-history {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .city-name {
+            font-weight: 600;
+            color: #4facfe;
+            margin-right: 10px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .city-input {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .city-input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .submit-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .new-game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .hint-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
+            color: #333;
+        }
+
+        .hint-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .message-box {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            min-height: 60px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .final-result {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .final-result h2 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .winner-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #43a047;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            .game-info {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏙️ Игра в города</h1>
+            <p>Назовите город на последнюю букву предыдущего!</p>
+        </div>
+
+        <div class="game-mode" id="modeSelection">
+            <h2 style="text-align: center; margin-bottom: 20px;">Выберите режим игры</h2>
+            <div class="mode-selector">
+                <button class="mode-btn" onclick="startGame('bot')">🤖 Игра с ботом</button>
+                <button class="mode-btn" onclick="startGame('friend')">👥 Игра с другом</button>
+            </div>
+        </div>
+
+        <div class="game-container" id="gameContainer">
+            <div class="game-info">
+                <div class="player-stats">
+                    <h3>👤 Игрок 1</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Ходов:</span>
+                            <span id="player1Moves">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Последний город:</span>
+                            <span id="player1LastCity">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Очки:</span>
+                            <span id="player1Score">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Статус:</span>
+                            <span id="player1Status">Ходит</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="player-stats">
+                    <h3 id="player2Title">🤖 Бот</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Ходов:</span>
+                            <span id="player2Moves">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Последний город:</span>
+                            <span id="player2LastCity">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Очки:</span>
+                            <span id="player2Score">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Статус:</span>
+                            <span id="player2Status">Ожидает</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-history" id="gameHistory">
+                <div class="history-item">
+                    <span class="city-name">Начните игру!</span>
+                    <span>Первый город может назвать любой игрок</span>
+                </div>
+            </div>
+
+            <div class="message-box" id="messageBox"></div>
+
+            <div class="input-section">
+                <input type="text" class="city-input" id="cityInput" placeholder="Введите название города..." autocomplete="off">
+                <button class="submit-btn" id="submitBtn" onclick="submitCity()">Отправить</button>
+            </div>
+
+            <div class="game-controls">
+                <button class="control-btn new-game-btn" onclick="newGame()">Новая игра</button>
+                <button class="control-btn hint-btn" onclick="getHint()">Подсказка</button>
+            </div>
+
+            <div class="final-result" id="finalResult">
+                <h2>🎉 Игра окончена!</h2>
+                <div class="winner-name" id="winnerName"></div>
+                <div style="margin: 15px 0;">
+                    <strong>Счёт:</strong><br>
+                    <span id="finalScore"></span>
+                </div>
+                <button class="control-btn new-game-btn" onclick="newGame()">Новая игра</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные игры
+        let cities = [];
+        let usedCities = new Set();
+        let currentPlayer = 1;
+        let gameMode = ''; // 'bot' или 'friend'
+        let gameActive = false;
+        let player1Score = 0;
+        let player2Score = 0;
+        let player1Moves = 0;
+        let player2Moves = 0;
+
+        // Загрузка городов из JSON
+        async function loadCities() {
+            try {
+                const response = await fetch('cities.json');
+                cities = await response.json();
+                console.log(`Загружено ${cities.length} городов`);
+            } catch (error) {
+                console.error('Ошибка загрузки городов:', error);
+                showMessage('Не удалось загрузить список городов. Используется резервный список.', 'error');
+                // Резервный список
+                cities = ["Москва", "Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань", "Киев", "Минск", "Алматы", "Ташкент"];
+            }
+        }
+
+        // Начало игры
+        function startGame(mode) {
+            gameMode = mode;
+            document.getElementById('modeSelection').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            
+            // Настройка интерфейса в зависимости от режима
+            if (mode === 'bot') {
+                document.getElementById('player2Title').textContent = '🤖 Бот';
+                document.getElementById('player2LastCity').textContent = '-';
+                document.getElementById('player2Status').textContent = 'Ожидает';
+            } else {
+                document.getElementById('player2Title').textContent = '👥 Игрок 2';
+                document.getElementById('player2LastCity').textContent = '-';
+                document.getElementById('player2Status').textContent = 'Ожидает';
+            }
+            
+            // Сброс игры
+            newGame();
+        }
+
+        // Новая игра
+        function newGame() {
+            if (!gameActive) {
+                loadCities().then(() => {
+                    resetGame();
+                    gameActive = true;
+                    showMessage('Игра началась! Начните первым.', 'info');
+                });
+            } else {
+                resetGame();
+                showMessage('Новая игра началась!', 'info');
+            }
+        }
+
+        // Сброс игры
+        function resetGame() {
+            usedCities.clear();
+            currentPlayer = 1;
+            player1Score = 0;
+            player2Score = 0;
+            player1Moves = 0;
+            player2Moves = 0;
+            
+            updateStats();
+            document.getElementById('gameHistory').innerHTML = `
+                <div class="history-item">
+                    <span class="city-name">Начните игру!</span>
+                    <span>Первый город может назвать любой игрок</span>
+                </div>
+            `;
+            document.getElementById('cityInput').value = '';
+            document.getElementById('cityInput').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('finalResult').style.display = 'none';
+            
+            // Если игра с ботом, бот не ходит первым
+            if (gameMode === 'bot') {
+                document.getElementById('player2Status').textContent = 'Ожидает';
+                document.getElementById('player1Status').textContent = 'Ходит';
+            }
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            document.getElementById('player1Moves').textContent = player1Moves;
+            document.getElementById('player2Moves').textContent = player2Moves;
+            document.getElementById('player1Score').textContent = player1Score;
+            document.getElementById('player2Score').textContent = player2Score;
+            document.getElementById('player1LastCity').textContent = getLastCity(1);
+            document.getElementById('player2LastCity').textContent = getLastCity(2);
+        }
+
+        // Получение последнего города игрока
+        function getLastCity(player) {
+            const history = document.getElementById('gameHistory');
+            const items = history.querySelectorAll('.history-item');
+            
+            // Ищем последний город текущего игрока
+            for (let i = items.length - 1; i >= 0; i--) {
+                const cityElement = items[i].querySelector('.city-name');
+                if (cityElement) {
+                    const cityText = cityElement.textContent.trim();
+                    // Определяем, какому игроку принадлежит город (по четности)
+                    if (i % 2 === 0) {
+                        return player === 1 ? cityText : '-';
+                    } else {
+                        return player === 2 ? cityText : '-';
+                    }
+                }
+            }
+            return '-';
+        }
+
+        // Отправка города
+        function submitCity() {
+            const input = document.getElementById('cityInput');
+            const city = input.value.trim();
+            
+            if (!city) {
+                showMessage('Пожалуйста, введите название города', 'error');
+                return;
+            }
+            
+            if (!gameActive) {
+                showMessage('Сначала начните новую игру', 'error');
+                return;
+            }
+            
+            // Проверка на использованный город
+            if (usedCities.has(city.toLowerCase())) {
+                showMessage('Этот город уже был использован!', 'error');
+                return;
+            }
+            
+            // Проверка на существование города в базе
+            if (!cities.some(c => c.toLowerCase() === city.toLowerCase())) {
+                showMessage('Такого города нет в базе! Используйте реальные города.', 'error');
+                return;
+            }
+            
+            // Проверка правила игры
+            const lastCity = getLastCity(currentPlayer === 1 ? 2 : 1);
+            if (lastCity !== '-') {
+                const lastLetter = lastCity.slice(-1).toLowerCase();
+                const cityFirstLetter = city.charAt(0).toLowerCase();
+                
+                if (cityFirstLetter !== lastLetter) {
+                    showMessage(`Город должен начинаться на букву "${lastLetter.toUpperCase()}"!`, 'error');
+                    return;
+                }
+            }
+            
+            // Добавление города в историю
+            addToHistory(city);
+            usedCities.add(city.toLowerCase());
+            
+            // Начисление очков
+            const points = city.length;
+            if (currentPlayer === 1) {
+                player1Score += points;
+                player1Moves++;
+            } else {
+                player2Score += points;
+                player2Moves++;
+            }
+            
+            updateStats();
+            input.value = '';
+            
+            // Проверка на окончание игры
+            if (isGameOver()) {
+                endGame();
+                return;
+            }
+            
+            // Переключение игрока
+            switchPlayer();
+            
+            // Если игра с ботом и ход перешел к боту, сделать ход бота
+            if (gameMode === 'bot' && currentPlayer === 2) {
+                setTimeout(makeBotMove, 1000);
+            }
+        }
+
+        // Добавление города в историю
+        function addToHistory(city) {
+            const history = document.getElementById('gameHistory');
+            const isPlayer1 = currentPlayer === 1;
+            
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `
+                <span class="city-name">${city}</span>
+                <span>${isPlayer1 ? '👤 Игрок 1' : gameMode === 'bot' ? '🤖 Бот' : '👥 Игрок 2'}</span>
+            `;
+            
+            history.appendChild(item);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        // Переключение игрока
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            
+            if (currentPlayer === 1) {
+                document.getElementById('player1Status').textContent = 'Ходит';
+                document.getElementById('player2Status').textContent = 'Ожидает';
+            } else {
+                document.getElementById('player1Status').textContent = 'Ожидает';
+                document.getElementById('player2Status').textContent = 'Ходит';
+            }
+            
+            document.getElementById('cityInput').focus();
+        }
+
+        // Ход бота
+        function makeBotMove() {
+            if (!gameActive || currentPlayer !== 2 || gameMode !== 'bot') return;
+            
+            showMessage('Бот думает...', 'loading');
+            
+            // Задержка для имитации размышлений
+            setTimeout(() => {
+                const lastCity = getLastCity(1);
+                let availableCities = cities.filter(c => 
+                    !usedCities.has(c.toLowerCase()) && 
+                    c.charAt(0).toLowerCase() === lastCity.slice(-1).toLowerCase()
+                );
+                
+                if (availableCities.length === 0) {
+                    showMessage('У бота нет ходов! Вы выиграли!', 'success');
+                    endGame();
+                    return;
+                }
+                
+                // Выбор случайного города
+                const randomIndex = Math.floor(Math.random() * availableCities.length);
+                const botCity = availableCities[randomIndex];
+                
+                // Добавление города бота
+                addToHistory(botCity);
+                usedCities.add(botCity.toLowerCase());
+                
+                // Начисление очков
+                player2Score += botCity.length;
+                player2Moves++;
+                updateStats();
+                
+                // Проверка на окончание игры
+                if (isGameOver()) {
+                    endGame();
+                    return;
+                }
+                
+                // Переключение игрока
+                switchPlayer();
+                
+            }, 1500);
+        }
+
+        // Проверка на окончание игры
+        function isGameOver() {
+            const lastCity = getLastCity(currentPlayer === 1 ? 2 : 1);
+            if (lastCity === '-') return false;
+            
+            const lastLetter = lastCity.slice(-1).toLowerCase();
+            const availableCities = cities.filter(c => 
+                !usedCities.has(c.toLowerCase()) && 
+                c.charAt(0).toLowerCase() === lastLetter
+            );
+            
+            return availableCities.length === 0;
+        }
+
+        // Окончание игры
+        function endGame() {
+            gameActive = false;
+            document.getElementById('cityInput').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            
+            const finalResult = document.getElementById('finalResult');
+            const winnerName = document.getElementById('winnerName');
+            const finalScore = document.getElementById('finalScore');
+            
+            if (player1Score > player2Score) {
+                winnerName.textContent = '🏆 Победил Игрок 1!';
+            } else if (player2Score > player1Score) {
+                winnerName.textContent = gameMode === 'bot' ? '🏆 Победил Бот!' : '🏆 Победил Игрок 2!';
+            } else {
+                winnerName.textContent = '🤝 Ничья!';
+            }
+            
+            finalScore.innerHTML = `Игрок 1: ${player1Score} очков (${player1Moves} ходов)<br>
+                                  ${gameMode === 'bot' ? 'Бот' : 'Игрок 2'}: ${player2Score} очков (${player2Moves} ходов)`;
+            
+            finalResult.style.display = 'block';
+        }
+
+        // Подсказка
+        function getHint() {
+            if (!gameActive) {
+                showMessage('Сначала начните игру', 'error');
+                return;
+            }
+            
+            const lastCity = getLastCity(currentPlayer === 1 ? 2 : 1);
+            if (lastCity === '-') {
+                showMessage('Начните первым!', 'info');
+                return;
+            }
+            
+            const lastLetter = lastCity.slice(-1).toLowerCase();
+            const availableCities = cities.filter(c => 
+                !usedCities.has(c.toLowerCase()) && 
+                c.charAt(0).toLowerCase() === lastLetter
+            );
+            
+            if (availableCities.length === 0) {
+                showMessage('Нет доступных городов на эту букву!', 'error');
+                return;
+            }
+            
+            const randomHint = availableCities[Math.floor(Math.random() * availableCities.length)];
+            showMessage(`Подсказка: город на "${lastLetter.toUpperCase()}" - ${randomHint}`, 'info');
+        }
+
+        // Отображение сообщения
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = text;
+            messageBox.className = `message-box ${type}`;
+            
+            // Автоматическое скрытие сообщения через 3 секунды
+            setTimeout(() => {
+                if (messageBox.textContent === text) {
+                    messageBox.textContent = '';
+                    messageBox.className = 'message-box';
+                }
+            }, 3000);
+        }
+
+        // Обработка нажатия Enter в поле ввода
+        document.getElementById('cityInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitCity();
+            }
+        });
+
+        // Инициализация
+        loadCities();
+    </script>
+</body>
+</html>
