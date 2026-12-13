@@ -1,0 +1,16 @@
+[package]
+name = "flux-core"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Dependency-free BitTorrent metadata and magnet parsing for Flux"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

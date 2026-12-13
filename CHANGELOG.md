@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.0 — 2026-12-13
+
+- Initial Flux desktop client: Rust / rqbit engine with a Tauri shell.
+- Torrent file, magnet, info-hash and HTTP(S) input.
+- Queue management, selective files, trackers, peers, speed graph and local persistence.
+- English and Russian UI, dark theme and responsive browser demo.
+- Windows, macOS and Linux packaging configuration and release workflow.
