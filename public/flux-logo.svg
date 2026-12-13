@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="48" viewBox="0 0 112 48" fill="none">
+  <defs><linearGradient id="mark" x1="8" y1="7" x2="34" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#91F6C2"/><stop offset=".53" stop-color="#62E7A6"/><stop offset="1" stop-color="#2BC582"/></linearGradient></defs>
+  <path d="M22 7H42.4C43.2 7 43.6 7.9 43 8.5L34.8 17H20.8L15.8 22.2H6.9C6.1 22.2 5.7 21.3 6.3 20.7L20.6 7.5C21 7.2 21.5 7 22 7Z" fill="url(#mark)"/>
+  <path d="M23 20H33.7C34.5 20 34.9 20.9 34.3 21.5L25.7 30H19.2L11.7 39.3C11.3 39.8 10.7 40 10.1 40H3.8C3 40 2.6 39.1 3.2 38.5L21.6 20.5C22 20.2 22.5 20 23 20Z" fill="url(#mark)"/>
+  <path d="M22 7H42.4C43.2 7 43.6 7.9 43 8.5L42.4 9.2H22.3C21.8 9.2 21.3 9.4 20.9 9.8L8.3 21.5H6.9C6.1 21.5 5.8 20.8 6.3 20.3L20.6 7.5C21 7.2 21.5 7 22 7Z" fill="#C6FFE3" fill-opacity=".2"/>
+  <path transform="translate(45 11)" d="M1 3H15V6.6H5V11.1H13.4V14.6H5V23H1V3ZM20 3H24V23H20V3ZM30 9H34V16.8C34 19 35.1 20.1 36.9 20.1C38.9 20.1 40.2 18.7 40.2 16.4V9H44.2V23H40.4V21.2C39.4 22.6 37.9 23.4 35.7 23.4C32.1 23.4 30 21.2 30 17.4V9ZM49 9H53.7L57.7 14.4L61.7 9H66.3L60 15.8L66.6 23H61.8L57.6 17.4L53.3 23H48.6L55.3 15.8L49 9Z" fill="#EDF3F0"/>
+</svg>

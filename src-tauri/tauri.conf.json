@@ -14,13 +14,13 @@
       {
         "label": "main",
         "title": "Flux",
-        "width": 1440,
-        "height": 900,
-        "minWidth": 800,
-        "minHeight": 600,
+        "width": 1180,
+        "height": 800,
+        "minWidth": 720,
+        "minHeight": 560,
         "center": true,
         "visible": true,
-        "decorations": true
+        "decorations": false
       }
     ],
     "security": {
@@ -39,7 +39,7 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "A better way to torrent.",
+    "shortDescription": "A lightweight BitTorrent client.",
     "longDescription": "Flux is a fast, lightweight BitTorrent client for Windows, macOS and Linux. It supports torrent files, magnet links, selective downloads, DHT and resumable transfers.",
     "copyright": "Copyright © 2026 Flux contributors",
     "license": "MIT",

@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="13" fill="#27d98b"/><path d="M28.5 7 13 25h11l-4.5 16L35 21H24l4.5-14Z" fill="#092719" stroke="#092719" stroke-width="2" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="background" x1="4" y1="0" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#202A27"/><stop offset="1" stop-color="#111A17"/></linearGradient>
+    <linearGradient id="mark" x1="8" y1="7" x2="34" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#91F6C2"/><stop offset=".53" stop-color="#62E7A6"/><stop offset="1" stop-color="#2BC582"/></linearGradient>
+    <linearGradient id="edge" x1="6" y1="0" x2="42" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#3C5A4C"/><stop offset="1" stop-color="#20392D"/></linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="47" height="47" rx="12.5" fill="url(#background)" stroke="url(#edge)"/>
+  <path d="M22 7H42.4C43.2 7 43.6 7.9 43 8.5L34.8 17H20.8L15.8 22.2H6.9C6.1 22.2 5.7 21.3 6.3 20.7L20.6 7.5C21 7.2 21.5 7 22 7Z" fill="url(#mark)"/>
+  <path d="M23 20H33.7C34.5 20 34.9 20.9 34.3 21.5L25.7 30H19.2L11.7 39.3C11.3 39.8 10.7 40 10.1 40H3.8C3 40 2.6 39.1 3.2 38.5L21.6 20.5C22 20.2 22.5 20 23 20Z" fill="url(#mark)"/>
+  <path d="M22 7H42.4C43.2 7 43.6 7.9 43 8.5L42.4 9.2H22.3C21.8 9.2 21.3 9.4 20.9 9.8L8.3 21.5H6.9C6.1 21.5 5.8 20.8 6.3 20.3L20.6 7.5C21 7.2 21.5 7 22 7Z" fill="#C6FFE3" fill-opacity=".2"/>
+</svg>

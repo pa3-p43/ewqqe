@@ -6,4 +6,5 @@
 - Torrent file, magnet, info-hash and HTTP(S) input.
 - Queue management, selective files, trackers, peers, speed graph and local persistence.
 - English and Russian UI, dark theme and responsive browser demo.
+- Compact desktop layout without a sidebar, vector branding and SVG interface icons.
 - Windows, macOS and Linux packaging configuration and release workflow.
