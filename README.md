@@ -63,6 +63,8 @@ sudo apt-get install -y build-essential pkg-config libwebkit2gtk-4.1-dev \
 
 Установите Rust для `x86_64-pc-windows-msvc`, Visual Studio Build Tools с C++ workload и WebView2 Runtime (обычно уже установлен в Windows 10/11). Для MSI/NSIS Tauri может потребовать WiX/NSIS; следуйте сообщениям установщика Tauri.
 
+Flux использует системные TLS и SHA-1 из rqbit: на Windows — Schannel/WinAPI, на macOS — Security/CommonCrypto, на Linux — OpenSSL. NASM не требуется. Если ранее сборка падала на `aws-lc-sys`, обновите репозиторий и повторите `npm run desktop`; Cargo пересоберёт зависимости с новым набором функций.
+
 #### macOS
 
 ```bash
