@@ -220,6 +220,7 @@ pub struct TorrentMetadata {
     pub files: Vec<TorrentFile>,
     pub trackers: Vec<String>,
     pub private: bool,
+    pub multi_file: bool,
 }
 
 fn text_field(info: &Bencode, key: &[u8]) -> Option<String> {
@@ -235,6 +236,65 @@ pub fn safe_relative_path(value: &str) -> bool {
             .any(|part| part.is_empty() || part == "." || part == ".." || part.contains('\0'))
 }
 
+pub fn safe_folder_name(value: &str) -> bool {
+    if value.is_empty()
+        || value == "."
+        || value == ".."
+        || value.ends_with(['.', ' '])
+        || value.chars().any(|c| {
+            matches!(
+                c,
+                '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' | '\0'..='\u{1f}'
+            )
+        })
+    {
+        return false;
+    }
+    let stem = value
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_uppercase();
+    !matches!(
+        stem.as_str(),
+        "CON"
+            | "PRN"
+            | "AUX"
+            | "NUL"
+            | "COM1"
+            | "COM2"
+            | "COM3"
+            | "COM4"
+            | "COM5"
+            | "COM6"
+            | "COM7"
+            | "COM8"
+            | "COM9"
+            | "LPT1"
+            | "LPT2"
+            | "LPT3"
+            | "LPT4"
+            | "LPT5"
+            | "LPT6"
+            | "LPT7"
+            | "LPT8"
+            | "LPT9"
+    )
+}
+
+pub fn default_folder_name(name: &str, multi_file: bool) -> String {
+    if multi_file {
+        name.to_string()
+    } else {
+        std::path::Path::new(name)
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .filter(|stem| !stem.is_empty())
+            .unwrap_or(name)
+            .to_string()
+    }
+}
+
 pub fn parse_torrent(input: &[u8]) -> Result<TorrentMetadata, ParseError> {
     let root = decode(input)?;
     let info = root
@@ -243,8 +303,17 @@ pub fn parse_torrent(input: &[u8]) -> Result<TorrentMetadata, ParseError> {
     let name = text_field(info, b"name.utf-8")
         .or_else(|| text_field(info, b"name"))
         .ok_or(ParseError("Torrent is missing its name"))?;
-    if !safe_relative_path(&name) {
+    if !safe_relative_path(&name) || name.contains(['/', '\\']) {
         return Err(ParseError("Unsafe torrent name"));
+    }
+    let multi_file = info.field(b"files").is_some();
+    if multi_file
+        && (info.field(b"length").is_some()
+            || !matches!(info.field(b"files"), Some(Bencode::List(_))))
+    {
+        return Err(ParseError(
+            "Torrent cannot have both file modes or invalid files",
+        ));
     }
     let piece_length = info
         .field(b"piece length")
@@ -334,6 +403,7 @@ pub fn parse_torrent(input: &[u8]) -> Result<TorrentMetadata, ParseError> {
         files,
         trackers,
         private: info.field(b"private").and_then(Bencode::integer) == Some(1),
+        multi_file,
     })
 }
 
@@ -342,6 +412,7 @@ pub struct Magnet {
     pub info_hash: String,
     pub name: Option<String>,
     pub trackers: Vec<String>,
+    pub peers: Vec<String>,
     pub size: Option<u64>,
 }
 
@@ -401,6 +472,7 @@ pub fn parse_magnet(input: &str) -> Result<Magnet, ParseError> {
             info_hash: input.to_ascii_lowercase(),
             name: None,
             trackers: Vec::new(),
+            peers: Vec::new(),
             size: None,
         });
     } else {
@@ -418,6 +490,7 @@ pub fn parse_magnet(input: &str) -> Result<Magnet, ParseError> {
     let mut hash = None;
     let mut name = None;
     let mut trackers = Vec::new();
+    let mut peers = Vec::new();
     let mut size = None;
     for pair in query.split('&').filter(|part| !part.is_empty()) {
         let (key, value) = pair
@@ -442,6 +515,21 @@ pub fn parse_magnet(input: &str) -> Result<Magnet, ParseError> {
             "dn" => name = Some(value),
             "tr" if !value.is_empty() && !trackers.contains(&value) => trackers.push(value),
             "xl" => size = value.parse().ok(),
+            "x.pe" => {
+                for peer in value.split(',').map(str::trim) {
+                    if peers.len() == 128 {
+                        break;
+                    }
+                    if let Ok(address) = peer.parse::<std::net::SocketAddr>() {
+                        if address.port() != 0
+                            && !address.ip().is_unspecified()
+                            && !peers.contains(&address.to_string())
+                        {
+                            peers.push(address.to_string());
+                        }
+                    }
+                }
+            }
             _ => {}
         }
     }
@@ -451,6 +539,7 @@ pub fn parse_magnet(input: &str) -> Result<Magnet, ParseError> {
         ))?,
         name,
         trackers,
+        peers,
         size,
     })
 }
@@ -555,6 +644,7 @@ mod tests {
         assert_eq!(parsed.name, "test.txt");
         assert_eq!(parsed.size, 4);
         assert_eq!(parsed.pieces, 1);
+        assert!(!parsed.multi_file);
         assert_eq!(parsed.info_hash, hex(&sha1(&data[7..data.len() - 1])));
     }
     #[test]
@@ -584,6 +674,24 @@ mod tests {
         );
     }
     #[test]
+    fn magnet_preserves_explicit_peer_addresses() {
+        let hash = "cab507494d02ebb1178b38f2e9d7be299c86b862";
+        let m = parse_magnet(&format!("magnet:?xt=urn:btih:{hash}&x.pe=192.0.2.1%3A6881&x.pe=%5B2001%3Adb8%3A%3A1%5D%3A51413&x.pe=192.0.2.1%3A6881,0.0.0.0%3A1,192.0.2.2%3A0,bad")).unwrap();
+        assert_eq!(m.peers, ["192.0.2.1:6881", "[2001:db8::1]:51413"]);
+        assert!(parse_magnet(hash).unwrap().peers.is_empty());
+        let peers = (1..=130)
+            .map(|index| format!("192.0.2.{index}:6881"))
+            .collect::<Vec<_>>()
+            .join(",");
+        assert_eq!(
+            parse_magnet(&format!("magnet:?xt=urn:btih:{hash}&x.pe={peers}"))
+                .unwrap()
+                .peers
+                .len(),
+            128
+        );
+    }
+    #[test]
     fn rejects_invalid_inputs() {
         assert!(parse_magnet("https://example.com").is_err());
         assert!(parse_magnet("magnet:?dn=nohash").is_err());
@@ -598,5 +706,18 @@ mod tests {
         let parsed = parse_torrent(data).unwrap();
         assert_eq!(parsed.files.len(), 2);
         assert_eq!(parsed.size, 4);
+        assert!(parsed.multi_file);
+        assert_eq!(default_folder_name(&parsed.name, parsed.multi_file), "pack");
+    }
+    #[test]
+    fn folder_names_are_safe_on_all_platforms() {
+        assert!(safe_folder_name("Game Pack"));
+        assert!(!safe_folder_name(".."));
+        assert!(!safe_folder_name("sub/folder"));
+        assert!(!safe_folder_name("C:\\folder"));
+        assert!(!safe_folder_name("CON"));
+        assert!(!safe_folder_name("name."));
+        assert_eq!(default_folder_name("Ubuntu.iso", false), "Ubuntu");
+        assert_eq!(default_folder_name(".hidden", false), ".hidden");
     }
 }
